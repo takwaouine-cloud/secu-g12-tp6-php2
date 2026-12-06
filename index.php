@@ -1,8 +1,6 @@
 <?php
-// Session handling — see lecture slide on PHP sessions
 session_start();
 
-// Initialize default associative array $persons if not yet in session — see lecture slide on arrays & $_SESSION
 if (!isset($_SESSION['persons'])) {
     $_SESSION['persons'] = [
         ["nom" => "nom1", "prenom" => "prenom1", "points" => 5],
@@ -13,7 +11,6 @@ if (!isset($_SESSION['persons'])) {
 
 $persons = $_SESSION['persons'];
 
-// Calculate number of rows and total points dynamically — see lecture slide on loops / array functions
 $lignes = count($persons);
 $points = 0;
 foreach ($persons as $p) {
@@ -41,7 +38,6 @@ foreach ($persons as $p) {
             </thead>
             <tbody>
                 <?php
-                // Loop through $persons to render rows with dynamic row numbers — see lecture slide on foreach loops
                 $num = 0;
                 foreach ($persons as $index => $person):
                     $num++;
