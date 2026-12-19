@@ -1,15 +1,22 @@
+
+
 <?php
-session_start();
+$id = $_POST['valid'];
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["id"])) {
-    $rowNumber = (int)$_POST["id"];
-    $index = $rowNumber - 1;
+$host = 'localhost';
+$user = 'root';
+$dbname = 'db_persons';
+$password = '';
+$port = 3306;
 
-    if (isset($_SESSION['persons'][$index])) {
-        unset($_SESSION['persons'][$index]);
-        $_SESSION['persons'] = array_values($_SESSION['persons']);
-    }
-}
+$dsn = "mysql:host=$host;dbname=$dbname;port=$port";
+$pdo = new PDO($dsn, $user, $password);
 
-header("Location: index.php");
-exit;
+$sql = "DELETE FROM person WHERE id = :id";
+$stmt = $pdo->prepare($sql);
+$stmt->execute([
+    "id" => $id
+]);
+
+header("Location: Index.php");
+?>

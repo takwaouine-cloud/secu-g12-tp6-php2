@@ -1,23 +1,27 @@
+
+
+
 <?php
-session_start();
+$nom = $_POST['valNom'];
+$prenom = $_POST['valPrenom'];
+$points = $_POST['valPoints'];
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $nom = trim($_POST["nom"] ?? "");
-    $prenom = trim($_POST["prenom"] ?? "");
-    $points = $_POST["points"] ?? "";
+$host = 'localhost';
+$user = 'root';
+$dbname = 'db_persons';
+$password = '';
+$port = 3306;
 
-    if ($nom !== "" && $prenom !== "" && $points !== "" && is_numeric($points)) {
-        if (!isset($_SESSION['persons'])) {
-            $_SESSION['persons'] = [];
-        }
+$dsn = "mysql:host=$host;dbname=$dbname;port=$port";
+$pdo = new PDO($dsn, $user, $password);
 
-        $_SESSION['persons'][] = [
-            "nom" => $nom,
-            "prenom" => $prenom,
-            "points" => (int)$points
-        ];
-    }
-}
+$sql = "INSERT INTO person (nom, prenom, points) VALUES (:nom, :prenom, :points)";
+$stmt = $pdo->prepare($sql);
+$stmt->execute([
+    "nom" => $nom,
+    "prenom" => $prenom,
+    "points" => $points
+]);
 
-header("Location: index.php");
-exit;
+header("Location: Index.php");
+?>

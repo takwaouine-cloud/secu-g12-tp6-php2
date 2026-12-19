@@ -1,71 +1,80 @@
 <?php
-session_start();
+$host = 'localhost';
+$user = 'root';
+$dbname = 'db_persons';
+$password = '';
+$port = 3306;
 
-if (!isset($_SESSION['persons'])) {
-    $_SESSION['persons'] = [
-        ["nom" => "nom1", "prenom" => "prenom1", "points" => 5],
-        ["nom" => "nom2", "prenom" => "prenom2", "points" => 10],
-        ["nom" => "nom3", "prenom" => "prenom3", "points" => 15],
-    ];
-}
+$dsn = "mysql:host=$host;dbname=$dbname;port=$port";
+$pdo = new PDO($dsn, $user, $password);
 
-$persons = $_SESSION['persons'];
+$personnes = $pdo->query("SELECT * FROM person")->fetchAll(PDO::FETCH_ASSOC);
 
-$lignes = count($persons);
-$points = 0;
-foreach ($persons as $p) {
-    $points += (int)$p["points"];
+$total = 0;
+foreach ($personnes as $p) {
+    $total += $p['points'];
 }
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html>
 <head>
     <meta charset="UTF-8">
-    <title>TP 6 - CRUD Persons (PHP)</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Index</title>
+    <style>
+        *{font-family: "Helvetica Neue", Arial, sans-serif;}
+        table { border-collapse: collapse; width: 700px; }
+        th { background: #1f78c1; color: white; padding: 6px; border: 1px solid #ccc; }
+        td { padding: 6px; border: 1px solid #ccc; }
+        p{ margin-top : 0px; width: 690px; height:30px; padding: 5px; background-color : rgb(202, 202, 202);}
+        .btns { margin-top: 10px; }
+        .btns a, .btns button { padding: 6px 10px; color: white; text-decoration: none; border: none; cursor: pointer; border-radius : 5px;}
+        .add { background: green; }
+        .edit { background: #333; }
+        .del { background: red; }
+        .cons { background: orange; }
+    </style>
 </head>
 <body>
-    <div id="table_container">
-        <table>
-            <thead>
-                <tr>
-                    <th class="col_number">N°</th>
-                    <th class="col_text">Nom</th>
-                    <th class="col_text">Prénom</th>
-                    <th class="col_number">Points</th>
-                    <th class="col_chkbox">Select</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php
-                $num = 0;
-                foreach ($persons as $index => $person):
-                    $num++;
-                ?>
-                <tr class="row">
-                    <td class="col_number"><?= $num ?></td>
-                    <td class="col_text"><?= htmlspecialchars($person["nom"]) ?></td>
-                    <td class="col_text"><?= htmlspecialchars($person["prenom"]) ?></td>
-                    <td class="col_number"><?= (int)$person["points"] ?></td>
-                    <td class="col_chkbox">
-                        <input type="checkbox" name="selected[]" value="<?= $index ?>">
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
 
-    <div id="container_summary">
-        <p id="p1"><?= $lignes ?> ligne(s)</p>
-        <p id="p2"></p>
-        <p id="p3">Total point(s)= <?= $points ?></p>
-    </div>
+<table>
+    <tr>
+        <th>N°</th>
+        <th>Nom</th>
+        <th>Prénom</th>
+        <th>Points</th>
+    </tr>
+    <?php foreach ($personnes as $p): ?>
+    <tr>
+        <td><?= $p['id'] ?></td>
+        <td><?= $p['nom'] ?></td>
+        <td><?= $p['prenom'] ?></td>
+        <td><?= $p['points'] ?></td>
+    </tr>
+    <?php endforeach; ?>
+</table>
 
-    <div id="container_btn">
-        <a href="formAdd.php"><button type="button" class="btn-add">Ajouter</button></a>
-        <a href="formDelete.php"><button type="button" class="btn-del">Supprimer</button></a>
-        <a href="dataJson.php"><button type="button" class="btn-consol">Console Tableau</button></a>
-    </div>
+<p><?= count($personnes) ?> ligne(s) — Total point(s)= <?= $total ?></p>
+
+<div class="btns">
+    <button class="cons" onclick="showConsole()">Console Tableau</button>
+    <a class="del" href="formDelete.php">Supprimer</a>
+    <a class="edit" href="formUpdate.php">Modifier</a>
+    <a class="add" href="formAdd.php">Ajouter</a>
+</div>
+
+<pre id="out"></pre>
+
+
+<script>
+function showConsole() {
+    fetch("dateJson.php")
+        .then(r => r.json())
+        .then(data => {
+            console.log(data);
+            document.getElementById("out").textContent = JSON.stringify(data, null, 2);
+        });
+}
+</script>
+
 </body>
 </html>
